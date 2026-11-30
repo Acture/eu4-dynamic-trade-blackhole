@@ -16,7 +16,10 @@ crate-type = ["cdylib"]
 # tree-sitter-paradox submodule convention; the SDK arrives from
 # crates.io, so a standalone clone builds on its own.
 [dependencies]
-foch-plugin-sdk = "0.0.1"
+# The SDK range spans the 0.0.x line so a core release does not strand the
+# plugin: crates.io keeps 0.0.1 under AGPL-3.0-only, and the permissively
+# licensed SDK ships from 0.0.3 on. A caret on 0.0.1 would exclude it.
+foch-plugin-sdk = ">=0.0.3, <0.1"
 # The runtime range spans the 0.0.x line so a core release does not
 # strand the plugin: the data plane this plugin reads is unchanged
 # across 0.0.2 and 0.0.3.
