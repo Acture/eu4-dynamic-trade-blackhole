@@ -37,7 +37,7 @@ MANIFEST = """\
 schema = 1
 
 [plugin]
-id = "dev.foch.eu4-dynamic-trade-blackhole"
+id = "Acture/eu4-dynamic-trade-blackhole"
 name = "eu4-dynamic-trade-blackhole"
 repository = "https://github.com/Acture/eu4-dynamic-trade-blackhole"
 version = "0.0.1"

@@ -33,7 +33,7 @@ REPO = next(
 	PACKAGE.parent.parent,
 )
 WORKSHOP = PACKAGE / "workshop"
-PLUGIN_ID = "dev.foch.eu4-dynamic-trade-blackhole"
+PLUGIN_ID = "Acture/eu4-dynamic-trade-blackhole"
 FOCH = REPO / "target" / "release" / "foch.exe"
 HOST = REPO / "target" / "release" / "foch_runtime_host.dll"
 PKG = REPO / "target" / "e2e-pkg" / "trade-blackhole"

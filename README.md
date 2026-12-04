@@ -102,7 +102,7 @@ git submodule update --init
 cargo build -p foch-plugin-trade-blackhole -p foch-runtime-host -p foch-cli --release --locked
 uv run python -I plugins/eu4-dynamic-trade-blackhole/tools/assemble_pkg.py
 foch plugin import ./target/plugin-pkg
-foch plugin enable dev.foch.eu4-dynamic-trade-blackhole --playset default
+foch plugin enable Acture/eu4-dynamic-trade-blackhole --playset default
 foch plugin launch --playset default
 ```
 
@@ -110,7 +110,7 @@ foch plugin launch --playset default
 `target/release/foch_plugin_trade_blackhole.dll` (renamed to
 `trade_blackhole.dll`) and `plugins/eu4-dynamic-trade-blackhole/tools/node_members.txt`
 into `target/plugin-pkg/` (or `--out <dir>`), and writes `foch-plugin.toml`
-with plugin id `dev.foch.eu4-dynamic-trade-blackhole` and the computed
+with plugin id `Acture/eu4-dynamic-trade-blackhole` and the computed
 `[[files]]` SHA-256 digests. `foch plugin install` still takes the GitHub
 repository `Acture/eu4-dynamic-trade-blackhole`; enable and presets use the
 plugin id. After re-importing a rebuilt package, remove any older
@@ -149,13 +149,13 @@ uv run plugins/eu4-dynamic-trade-blackhole/tools/presets.py --playset custom --p
 | `sandbox` | `observe` | Master switch off (`enabled = false`, `observer_log = true`) — inert first-run sanity check |
 
 `tools/presets.py` is idempotent: re-running updates only
-`dev.foch.eu4-dynamic-trade-blackhole` under the target playset and preserves
+`Acture/eu4-dynamic-trade-blackhole` under the target playset and preserves
 all other playsets and plugin configurations.
 
 ### Configuration reference
 
 Individual keys can be overridden under
-`[playsets.<name>.plugins."dev.foch.eu4-dynamic-trade-blackhole".config]`:
+`[playsets.<name>.plugins."Acture/eu4-dynamic-trade-blackhole".config]`:
 
 | Key | Type | Default | Meaning |
 | --- | --- | --- | --- |
