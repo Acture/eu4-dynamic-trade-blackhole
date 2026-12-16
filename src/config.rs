@@ -58,8 +58,6 @@ pub struct Config {
 	pub force_node: String,
 	/// Write the monthly observer dump to the plugin log directory.
 	pub observer_log: bool,
-	/// Tax intensity (thousandths) at which a node absorbs half of what
-	/// pools in it; higher means only richer nodes sink.
 	/// Trade power (thousandths) at which a partner doubles its relay
 	/// attractiveness; higher flattens hub preference.
 	pub relay_ref: i64,

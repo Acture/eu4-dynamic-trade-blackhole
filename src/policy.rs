@@ -5,9 +5,8 @@
 //! by convergence rather than declared:
 //!
 //! - every month each node **injects** its production;
-//! - a node **absorbs** a share of whatever pools in it, rising with its
-//!   tax intensity (purchasing power): `a = t / (t + λ)`, so λ is the tax
-//!   level at which a node keeps half of what arrives;
+//! - a node **absorbs** a share of whatever pools in it: the engine's own
+//!   retention rate, with no artificial parameter;
 //! - the rest **relays** to open partners, split by attractiveness
 //!   `1 + power/β` — trade power is the transit role, favoring hubs
 //!   without ever blending into another trait's comparison;
@@ -73,8 +72,6 @@ pub struct NodeSnapshot {
 
 #[derive(Clone, Debug)]
 pub struct Params {
-	/// Tax intensity (thousandths) at which a node absorbs half of what
-	/// pools in it; higher means only richer nodes sink.
 	/// Trade power (thousandths) at which a partner doubles its relay
 	/// attractiveness; higher flattens hub preference.
 	pub relay_ref: i64,

@@ -85,13 +85,6 @@ type = "string"
 default = "mean"
 description = "Sink signal from the members' tax: mean = per-province intensity, sum = raw mass."
 
-[config.absorb_ref]
-type = "int"
-default = 3000
-min = 100
-max = 10000
-description = "Tax intensity (thousandths) at which a node absorbs half of what pools in it; higher means only richer nodes sink."
-
 [config.relay_ref]
 type = "int"
 default = 3000
