@@ -32,6 +32,10 @@ pub const DEFAULT_REOPEN_PCT: i64 = 15;
 /// long-term behavior: one month of low flow is noise, half a year
 /// of sustained low flow is a trend worth acting on.
 pub const DEFAULT_EVIDENCE_MONTHS: u32 = 6;
+/// The patience window's bounds. Zero would satisfy the `>=` checks with
+/// no evidence at all, flipping every eligible edge every month; five
+/// years is the manifest's ceiling.
+pub const EVIDENCE_MONTHS_RANGE: std::ops::RangeInclusive<u32> = 1..=60;
 pub const DEFAULT_MAX_FLIPS_TOTAL: usize = 16;
 const RELAXATION_ROUNDS: usize = 8;
 
@@ -122,6 +126,9 @@ impl Params {
 		}
 		if self.max_flips_total == 0 {
 			return Err("flip budget must be positive");
+		}
+		if !EVIDENCE_MONTHS_RANGE.contains(&self.evidence_months) {
+			return Err("evidence_months must be within 1..=60");
 		}
 		Ok(())
 	}
@@ -1112,5 +1119,12 @@ mod tests {
 			..Params::default()
 		};
 		assert!(plan(&nodes, &closed, &mut evidence(&nodes), &crossed).is_err());
+		for months in [0, 61] {
+			let impatient = Params {
+				evidence_months: months,
+				..Params::default()
+			};
+			assert!(impatient.validate().is_err(), "{months}");
+		}
 	}
 }

@@ -163,6 +163,11 @@ impl Config {
 				*target = number;
 			}
 		}
+		if let Some(months) = field(object, "evidence_months", |v| {
+			v.as_u64().and_then(|months| u32::try_from(months).ok())
+		})? {
+			config.evidence_months = months;
+		}
 		if let Some(total) = field(object, "max_flips_total", Value::as_u64)? {
 			config.max_flips_total = total.min(usize::MAX as u64) as usize;
 		}
@@ -282,6 +287,45 @@ mod tests {
 			r#"{"max_flips_total":-1}"#,
 			r#"{"transit_fee":"yes"}"#,
 			r#"{"source_fee_pct":null}"#,
+		] {
+			let config = Config::from_json(bad.as_bytes());
+			assert!(!config.enabled, "{bad}");
+			assert_eq!(config.mode, Mode::Observe, "{bad}");
+		}
+	}
+
+	#[test]
+	fn every_presets_evidence_months_reaches_the_config() {
+		// gentle, standard, assertive in tools/presets.py.
+		for months in [12, 6, 4] {
+			let text = format!(r#"{{"mode":"policy","evidence_months":{months}}}"#);
+			let config = Config::from_json(text.as_bytes());
+			assert!(config.enabled, "{months}");
+			assert_eq!(config.mode, Mode::Policy, "{months}");
+			assert_eq!(config.evidence_months, months);
+		}
+		for months in [1, 60] {
+			let text = format!(r#"{{"evidence_months":{months}}}"#);
+			assert_eq!(Config::from_json(text.as_bytes()).evidence_months, months);
+		}
+	}
+
+	#[test]
+	fn a_missing_evidence_months_keeps_six() {
+		assert_eq!(Config::from_json(b"{}").evidence_months, 6);
+		assert_eq!(Config::default().evidence_months, 6);
+	}
+
+	#[test]
+	fn a_bad_evidence_months_downgrades_to_observe_only() {
+		for bad in [
+			r#"{"evidence_months":"6"}"#,
+			r#"{"evidence_months":6.5}"#,
+			r#"{"evidence_months":null}"#,
+			r#"{"evidence_months":-1}"#,
+			r#"{"evidence_months":0}"#,
+			r#"{"evidence_months":61}"#,
+			r#"{"evidence_months":4294967296}"#,
 		] {
 			let config = Config::from_json(bad.as_bytes());
 			assert!(!config.enabled, "{bad}");
