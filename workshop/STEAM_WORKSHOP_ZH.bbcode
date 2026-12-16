@@ -16,19 +16,6 @@
 
 [hr][/hr]
 
-[h2]视觉预览与实机展示 (Visual Showcase)[/h2]
-
-[quote]
-[b][TODO: Replace with live in-game before/after screenshots after live verification][/b]
-[list]
-[*][b]实机对比图 / GIF 1 —— 原版 1600 年贸易地图 vs. 动态亚洲/印度贸易黑洞涌现：[/b] 左右直观对比马六甲、科罗曼德尔、古吉拉特或玩家种地发育后的日本 (Nippon) 截断所有外流航线、晋升为“动态贸易黑洞”（例如马六甲在 26 个月实测中锁住 [b]48.5[/b] 贸易额，远超原版的 [b]34.9[/b]，国库直接从 [code][200, 400)[/code] 档位跃升至 [code][400, 600)[/code] 档位）。
-[*][b]实机对比图 / GIF 2 —— 《世界贸易枢纽公报》(Trade Gazette) 与休眠商路动态重开：[/b] 展示每月[b]世界贸易枢纽公报[/b]播报新任“世界第一转口港”夺冠及 12 个月移动平均得分，同时记录已关闭的 [code]杭州 -> 西安[/code] 商路在种地发育推动下净流量从 [code]-1.9%[/code] 飙升至 [code]+24.1%[/code]，并在第 22 个月成功动态重开。
-[*][b]实机对比图 / GIF 3 —— 三大经济角色收益流向与 5 大预设风格对比图：[/b] 一图看懂“黑洞收集者”、“中转中间商（20% 过境费）”、“源头生产国（20% 源头补贴）”三大流派，以及 [code]gentle[/code]、[code]standard[/code]、[code]assertive[/code] 预设的战役节奏差异。
-[/list]
-[/quote]
-
-[hr][/hr]
-
 [h2]核心玩法特性（纯玩家语言，零晦涩门槛）[/h2]
 
 [h3]1. 每一次点击种地，都在重塑全球贸易版图[/h3]
@@ -74,7 +61,7 @@
 [/list]
 
 [h3]4. 内置 5 大即插即用玩法预设（无需手动改配置文件）[/h3]
-使用自带的预设工具（[code]tools/presets.py[/code]），只需一行命令即可随时切换战役的经济演化节奏：
+插件装好即以 [code]standard[/code]（标准）平衡运行。想换一种经济演化节奏，可随时用自带的预设工具（[code]tools/presets.py[/code]）一行命令切换其他预设：
 
 [table]
 [tr]
@@ -131,7 +118,7 @@ EU4 的 Clausewitz 脚本引擎在底层[b]根本没有任何脚本指令或触�
 [list]
 [*][b]100% 纯净无侵入，绝不触碰原版文件：[/b] Foch 在启动游戏时通过独立的运行时隔离层加载插件，[b]绝不会修改、替换或污染你 Steam 目录下的 [code]eu4.exe[/code] 或任何游戏本体文件[/b]。
 [*][b]随时一键禁用或卸载：[/b] 只需一条命令即可随时关闭插件，你的 EU4 本体始终保持 100% 原汁原味。
-[*][b]本 Steam 创意工坊物品的作用：[/b] 订阅本创意工坊物品即可将配套 Mod 加入你的播放集，并获取最新更新日志、预设指南与文档；随后按下方 3 步通过 Foch 启动即可生效。
+[*][b]本 Steam 创意工坊物品的作用：[/b] 订阅本创意工坊物品即可将配套 Mod 加入你的播放集，并获取最新更新日志、预设指南与文档；随后按下方 3 步通过 Foch 启动即可生效，动态贸易默认开启，无需手动切换模式。
 [/list]
 
 [h3]第一步 —— 安装插件（内置中国大陆高速镜像加速！）[/h3]
@@ -145,12 +132,12 @@ foch plugin install Acture/eu4-dynamic-trade-blackhole --mirror cn
 [/code]
 [i]（如果你是从本地 Foch 源码工作区编译打包，也可直接运行 [code]foch plugin import ./target/plugin-pkg[/code] 导入本地包。）[/i]
 
-[h3]第二步 —— 在播放集中启用插件并选择预设[/h3]
-为你的播放集（例如 [code]default[/code]）启用插件，并可按喜好一键应用 5 大玩法预设之一：
+[h3]第二步 —— 在播放集中启用插件（预设可选）[/h3]
+为你的播放集（例如 [code]default[/code]）启用插件。启用后即以 [code]standard[/code]（标准）平衡运行动态贸易策略；换用其他预设只是可选的调参：
 [code]
 foch plugin enable Acture/eu4-dynamic-trade-blackhole --playset default
 
-# 可选 —— 一键切换 standard（标准）、gentle（温和）、assertive（激进）、observer（观察）或 sandbox（沙盒）：
+# 可选 —— 换用 gentle（温和）、assertive（激进）、observer（观察）、sandbox（沙盒），或切回 standard（标准）：
 uv run plugins/eu4-dynamic-trade-blackhole/tools/presets.py --playset default --preset standard
 [/code]
 

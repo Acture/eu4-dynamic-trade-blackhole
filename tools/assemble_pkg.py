@@ -67,8 +67,8 @@ description = "Master switch; false leaves the plugin an inert observer."
 
 [config.mode]
 type = "string"
-default = "observe"
-description = "observe, force_toggle or policy."
+default = "policy"
+description = "policy, observe or force_toggle."
 
 [config.force_node]
 type = "string"

@@ -89,13 +89,41 @@ entrepôts):
 
 - **EU4 1.37.5, Steam, Windows x64** — verified by executable SHA-256 at
   startup; any other binary is refused cleanly and leaves the plugin inert.
-- The [Foch](https://github.com/Acture/foch) CLI (`foch-cli`) and its native
-  runtime host (`foch-runtime-host`). This repository is mounted as a
-  submodule of Foch at `plugins/eu4-dynamic-trade-blackhole`.
+- The [Foch](https://github.com/Acture/foch) CLI (`foch-cli`, 0.0.3 or later
+  for `foch plugin install`) and its native runtime host
+  (`foch-runtime-host`).
 
-## Build and install
+## Install
 
-From the Foch workspace root:
+Install the released plugin package with the Foch CLI, enable it for a
+playset, and launch EU4 through Foch:
+
+```powershell
+foch plugin install Acture/eu4-dynamic-trade-blackhole
+foch plugin enable Acture/eu4-dynamic-trade-blackhole --playset default
+foch plugin launch --playset default
+```
+
+`foch plugin install` takes the GitHub repository (`owner/repo`, optionally
+`@<tag>`), downloads that release (the latest by default), and installs it
+without enabling it. Pass `--mirror cn` (or `--mirror auto`) to try the China mirrors first.
+`foch plugin enable` and the presets use the plugin id
+`Acture/eu4-dynamic-trade-blackhole`.
+
+The plugin works out of the box: the default `mode` is `"policy"`, so it
+closes and reopens routes and pays the role fees without any further step.
+The presets below are optional tuning.
+
+The Steam Workshop companion lives in `workshop/`: `foch.toml` declares this
+plugin in `[[plugins]]`, next to a descriptor, one optional human-only
+decision, and one informational event. It does not edit trade nodes or any
+other vanilla file. Subscribe to it for the playset entry, then
+launch through Foch so the native plugin loads.
+
+### Build from source (developers)
+
+This repository is mounted as a submodule of Foch at
+`plugins/eu4-dynamic-trade-blackhole`. From the Foch workspace root:
 
 ```powershell
 git submodule update --init
@@ -111,20 +139,13 @@ foch plugin launch --playset default
 `trade_blackhole.dll`) and `plugins/eu4-dynamic-trade-blackhole/tools/node_members.txt`
 into `target/plugin-pkg/` (or `--out <dir>`), and writes `foch-plugin.toml`
 with plugin id `Acture/eu4-dynamic-trade-blackhole` and the computed
-`[[files]]` SHA-256 digests. `foch plugin install` still takes the GitHub
-repository `Acture/eu4-dynamic-trade-blackhole`; enable and presets use the
-plugin id. After re-importing a rebuilt package, remove any older
-`0.0.1+<hash>` store directory if `foch plugin enable` reports multiple
+`[[files]]` SHA-256 digests. After re-importing a rebuilt package, remove any
+older `0.0.1+<hash>` store directory if `foch plugin enable` reports multiple
 installed digests for the same version.
 
-The Steam Workshop companion lives in `workshop/`: `foch.toml` declares this
-plugin in `[[plugins]]`, next to a descriptor, one optional human-only
-decision, and one informational event. It does not edit trade nodes or any
-other vanilla file. Subscribe to it for the playset entry, then
-launch through Foch so the native plugin loads. `tools/verify_e2e_offline.py`
-checks that companion, assembles `target/e2e-pkg/trade-blackhole`, and runs
-`foch check`, `plugin import`, `enable`, `plan`, and `launch --prepare-only`
-without starting `eu4.exe`.
+`tools/verify_e2e_offline.py` checks the Workshop companion, assembles
+`target/e2e-pkg/trade-blackhole`, and runs `foch check`, `plugin import`,
+`enable`, `plan`, and `launch --prepare-only` without starting `eu4.exe`.
 
 ## Configuration and presets
 
@@ -160,7 +181,7 @@ Individual keys can be overridden under
 | Key | Type | Default | Meaning |
 | --- | --- | --- | --- |
 | `enabled` | `bool` | `true` | Master switch; `false` leaves the plugin an inert observer after startup |
-| `mode` | `string` | `"observe"` | `"observe"` logs without mutating; `"force_toggle"` alternates closing/reopening `force_node` each month; `"policy"` runs the propagation planner |
+| `mode` | `string` | `"policy"` | `"policy"` runs the propagation planner; `"observe"` logs without mutating; `"force_toggle"` alternates closing/reopening `force_node` each month |
 | `force_node` | `string` | `"Great Lakes"` | Engine display name of the node toggled in `force_toggle` mode (case-insensitive, supports spaces and non-ASCII such as `"Lübeck"`) |
 | `observer_log` | `bool` | `true` | Emit per-node monthly `DEBUG` snapshots (`tax`, `prod`, `power`, `value`, `retention`, `edges`) |
 | `sink_basis` | `string` | `"mean"` | How member provinces' `tax + 0.5 × manpower` aggregates into a node's sink signal: `"mean"` (per-province wealth intensity) or `"sum"` (raw regional mass) |
@@ -173,8 +194,10 @@ Individual keys can be overridden under
 | `transit_fee_pct` | `int` | `20` | Transit fee pool (`0..=100`), as a percentage of volume forwarded for upstream nodes |
 | `source_fee_pct` | `int` | `20` | Source bounty pool (`0..=100`), as a percentage of local production exported out of the node |
 
-Any unknown enum value or out-of-range threshold automatically downgrades the
-plugin to safe observe-only mode (`enabled = false`, `mode = "observe"`).
+A key left out keeps its default, so a config without `mode` runs the policy.
+Malformed JSON, a value of the wrong type, an unknown enum value, or an
+out-of-range threshold downgrades the plugin to safe observe-only mode
+(`enabled = false`, `mode = "observe"`).
 Decisions and diagnostics stream to the host event log and can be inspected
 with `foch plugin status --run-dir <dir>`.
 

@@ -5,6 +5,8 @@
 //! parsing here still merges defaults so a missing key never aborts the
 //! plugin, and an unexpected shape leaves it in observe-only mode.
 
+use serde_json::{Map, Value};
+
 use crate::policy;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -89,7 +91,7 @@ impl Default for Config {
 		let params = policy::Params::default();
 		Self {
 			enabled: true,
-			mode: Mode::Observe,
+			mode: Mode::Policy,
 			force_node: "Great Lakes".to_string(),
 			observer_log: true,
 			sink_basis: SinkBasis::Mean,
@@ -115,30 +117,25 @@ impl Config {
 	/// Parse the host's JSON object over the defaults. A shape the manifest
 	/// schema should already have rejected downgrades to observe-only.
 	pub fn from_json(text: &[u8]) -> Self {
+		Self::parse(text).unwrap_or_else(Self::observe_only)
+	}
+
+	/// `None` for any malformed input: unparsable JSON, a non-object, a key
+	/// of the wrong type, an enum name the schema does not list, or a
+	/// threshold out of its band. A missing key keeps its default.
+	fn parse(text: &[u8]) -> Option<Self> {
+		let value = serde_json::from_slice::<Value>(text).ok()?;
+		let object = value.as_object()?;
 		let mut config = Self::default();
-		let Ok(value) = serde_json::from_slice::<serde_json::Value>(text) else {
-			return Self::observe_only();
-		};
-		let Some(object) = value.as_object() else {
-			return Self::observe_only();
-		};
-		if let Some(enabled) = object.get("enabled").and_then(|v| v.as_bool()) {
+		if let Some(enabled) = field(object, "enabled", Value::as_bool)? {
 			config.enabled = enabled;
 		}
-		if let Some(mode) = object
-			.get("mode")
-			.and_then(|v| v.as_str())
-			.and_then(Mode::parse)
-		{
+		// A mode the schema does not name is a hand-edited mistake; fail
+		// safe into observe-only rather than guessing.
+		if let Some(mode) = field(object, "mode", |v| v.as_str().and_then(Mode::parse))? {
 			config.mode = mode;
-		} else if object.contains_key("mode") {
-			// A mode the schema does not name is a hand-edited mistake;
-			// fail safe into observe-only rather than guessing.
-			return Self::observe_only();
 		}
-		if let Some(node) = object
-			.get("force_node")
-			.and_then(|v| v.as_str())
+		if let Some(node) = field(object, "force_node", Value::as_str)?
 			.map(str::trim)
 			.filter(|node| !node.is_empty() && node.chars().all(|c| !c.is_control()))
 		{
@@ -147,48 +144,38 @@ impl Config {
 			// characters; the lookup itself compares case-insensitively.
 			config.force_node = node.to_string();
 		}
-		if let Some(log) = object.get("observer_log").and_then(|v| v.as_bool()) {
+		if let Some(log) = field(object, "observer_log", Value::as_bool)? {
 			config.observer_log = log;
 		}
-		if let Some(basis) = object
-			.get("sink_basis")
-			.and_then(|v| v.as_str())
-			.and_then(SinkBasis::parse)
-		{
+		if let Some(basis) = field(object, "sink_basis", |v| {
+			v.as_str().and_then(SinkBasis::parse)
+		})? {
 			config.sink_basis = basis;
-		} else if object.contains_key("sink_basis") {
-			return Self::observe_only();
 		}
 		for (key, target) in [
 			("relay_ref", &mut config.relay_ref),
 			("flow_epsilon_pct", &mut config.flow_epsilon_pct),
 			("reopen_pct", &mut config.reopen_pct),
+			("transit_fee_pct", &mut config.transit_fee_pct),
+			("source_fee_pct", &mut config.source_fee_pct),
 		] {
-			if let Some(number) = object.get(key).and_then(|v| v.as_i64()) {
+			if let Some(number) = field(object, key, Value::as_i64)? {
 				*target = number;
 			}
 		}
-		if let Some(total) = object.get("max_flips_total").and_then(|v| v.as_u64()) {
+		if let Some(total) = field(object, "max_flips_total", Value::as_u64)? {
 			config.max_flips_total = total.min(usize::MAX as u64) as usize;
 		}
-		if let Some(fee) = object.get("transit_fee").and_then(|v| v.as_bool()) {
+		if let Some(fee) = field(object, "transit_fee", Value::as_bool)? {
 			config.transit_fee = fee;
-		}
-		if let Some(pct) = object.get("transit_fee_pct").and_then(|v| v.as_i64()) {
-			config.transit_fee_pct = pct;
-		}
-		if let Some(pct) = object.get("source_fee_pct").and_then(|v| v.as_i64()) {
-			config.source_fee_pct = pct;
 		}
 		if !(0..=100).contains(&config.transit_fee_pct)
 			|| !(0..=100).contains(&config.source_fee_pct)
 		{
-			return Self::observe_only();
+			return None;
 		}
-		if policy::Params::from(config.clone()).validate().is_err() {
-			return Self::observe_only();
-		}
-		config
+		policy::Params::from(config.clone()).validate().ok()?;
+		Some(config)
 	}
 
 	fn observe_only() -> Self {
@@ -200,13 +187,42 @@ impl Config {
 	}
 }
 
+/// `Some(None)` for an absent key, `Some(Some(value))` for one that reads
+/// as `T`, and `None` for a present key of the wrong shape.
+fn field<'a, T>(
+	object: &'a Map<String, Value>,
+	key: &str,
+	read: impl FnOnce(&'a Value) -> Option<T>,
+) -> Option<Option<T>> {
+	match object.get(key) {
+		None => Some(None),
+		Some(value) => read(value).map(Some),
+	}
+}
+
 #[cfg(test)]
 mod tests {
 	use super::*;
 
 	#[test]
+	fn the_default_runs_the_policy() {
+		let config = Config::default();
+		assert!(config.enabled);
+		assert_eq!(config.mode, Mode::Policy);
+	}
+
+	#[test]
 	fn empty_input_keeps_defaults() {
-		assert_eq!(Config::from_json(b"{}"), Config::default());
+		let config = Config::from_json(b"{}");
+		assert_eq!(config, Config::default());
+		assert_eq!(config.mode, Mode::Policy);
+	}
+
+	#[test]
+	fn an_explicit_observe_mode_stays_enabled() {
+		let config = Config::from_json(br#"{"mode":"observe"}"#);
+		assert!(config.enabled);
+		assert_eq!(config.mode, Mode::Observe);
 	}
 
 	#[test]
@@ -221,10 +237,17 @@ mod tests {
 
 	#[test]
 	fn garbage_input_downgrades_to_observe_only() {
-		let config = Config::from_json(br#"{"mode":"nonsense"}"#);
-		assert!(!config.enabled);
-		assert_eq!(config.mode, Mode::Observe);
-		assert!(!Config::from_json(b"not json").enabled);
+		for bad in [
+			r#"{"mode":"nonsense"}"#,
+			r#"{"mode":42}"#,
+			"not json",
+			r#"{"mode":"policy""#,
+			"[]",
+		] {
+			let config = Config::from_json(bad.as_bytes());
+			assert!(!config.enabled, "{bad}");
+			assert_eq!(config.mode, Mode::Observe, "{bad}");
+		}
 	}
 
 	#[test]
@@ -234,7 +257,9 @@ mod tests {
 			r#"{"transit_fee_pct":-1}"#,
 			r#"{"source_fee_pct":101}"#,
 		] {
-			assert!(!Config::from_json(bad.as_bytes()).enabled, "{bad}");
+			let config = Config::from_json(bad.as_bytes());
+			assert!(!config.enabled, "{bad}");
+			assert_eq!(config.mode, Mode::Observe, "{bad}");
 		}
 		assert!(Config::from_json(br#"{"transit_fee_pct":0,"source_fee_pct":100}"#).enabled);
 	}
@@ -247,9 +272,36 @@ mod tests {
 	}
 
 	#[test]
+	fn a_wrongly_typed_value_downgrades_to_observe_only() {
+		for bad in [
+			r#"{"enabled":"false"}"#,
+			r#"{"observer_log":1}"#,
+			r#"{"force_node":7}"#,
+			r#"{"relay_ref":"3000"}"#,
+			r#"{"flow_epsilon_pct":2.5}"#,
+			r#"{"max_flips_total":-1}"#,
+			r#"{"transit_fee":"yes"}"#,
+			r#"{"source_fee_pct":null}"#,
+		] {
+			let config = Config::from_json(bad.as_bytes());
+			assert!(!config.enabled, "{bad}");
+			assert_eq!(config.mode, Mode::Observe, "{bad}");
+		}
+	}
+
+	#[test]
 	fn crossed_thresholds_downgrade_to_observe_only() {
-		let config = Config::from_json(br#"{"reopen_pct":0}"#);
-		assert!(!config.enabled);
+		for bad in [
+			r#"{"reopen_pct":0}"#,
+			r#"{"relay_ref":0}"#,
+			r#"{"flow_epsilon_pct":51}"#,
+			r#"{"reopen_pct":101}"#,
+			r#"{"max_flips_total":0}"#,
+		] {
+			let config = Config::from_json(bad.as_bytes());
+			assert!(!config.enabled, "{bad}");
+			assert_eq!(config.mode, Mode::Observe, "{bad}");
+		}
 	}
 
 	#[test]

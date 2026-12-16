@@ -16,19 +16,6 @@ For over a decade in [i]Europa Universalis IV[/i], global commerce has been bolt
 
 [hr][/hr]
 
-[h2]Visual Showcase[/h2]
-
-[quote]
-[b][TODO: Replace with live in-game before/after screenshots after live verification][/b]
-[list]
-[*][b]Screenshot / GIF 1 — Vanilla 1600 Trade Map vs. Dynamic Asian & Indian End-Nodes:[/b] Side-by-side comparison showing Malacca, Coromandel, Gujarat, or a player-developed Nippon sealing off all outgoing routes into an emergent Trade Black Hole (e.g., Malacca retaining [b]48.5[/b] trade value vs. [b]34.9[/b] in vanilla over 26 months and climbing from the [code][200, 400)[/code] treasury bracket into [code][400, 600)[/code]).
-[*][b]Screenshot / GIF 2 — The World Trade Hub Gazette & Dynamic Route Reopening:[/b] Live capture of the monthly [b]World Trade Hub Gazette[/b] announcing a new World Entrepôt dethronement alongside its 12-month moving-average score, plus a closed route ([code]Hangzhou -> Xi'an[/code]) surging from [code]-1.9%[/code] to [code]+24.1%[/code] net forward flow and reopening at month 22.
-[*][b]Screenshot / GIF 3 — Three Economic Playstyles & 5-Preset Comparison:[/b] Infographic comparing Collector (Sink), Middleman (Transit Fee), and Producer (Source Bounty) income streams across the [code]gentle[/code], [code]standard[/code], and [code]assertive[/code] presets.
-[/list]
-[/quote]
-
-[hr][/hr]
-
 [h2]Core Gameplay Features[/h2]
 
 [h3]1. Every Development Click Shapes Global Trade Routes[/h3]
@@ -74,7 +61,7 @@ Worried about trade routes ping-ponging open and shut every single month? We eng
 [/list]
 
 [h3]4. Five Ready-to-Play Presets (Zero Manual Config Editing Required)[/h3]
-Switch your campaign's economic feel anytime using the built-in preset tool ([code]tools/presets.py[/code]):
+The plugin runs the [code]standard[/code] balance out of the box. To change your campaign's economic feel, apply another preset anytime with the built-in preset tool ([code]tools/presets.py[/code]):
 
 [table]
 [tr]
@@ -131,7 +118,7 @@ EU4's Clausewitz script engine has [b]no script command or trigger[/b] capable o
 [list]
 [*][b]100% Clean & Non-Invasive:[/b] Foch loads the plugin in an isolated runtime layer when launching the game. It [b]never patches, modifies, or overwrites your Steam [code]eu4.exe[/code] or any file in your EU4 installation folder[/b].
 [*][b]One-Command Toggle:[/b] Disable or uninstall the plugin at any time with a single command and your base game remains completely untouched.
-[*][b]Role of This Steam Workshop Item:[/b] Subscribe to this Workshop item to keep the companion mod in your playset and stay updated on release announcements, documentation, and presets, then activate the runtime plugin in 3 quick steps below.
+[*][b]Role of This Steam Workshop Item:[/b] Subscribe to this Workshop item to keep the companion mod in your playset and stay updated on release announcements, documentation, and presets, then activate the runtime plugin in 3 quick steps below. Dynamic trade is on by default; no mode switch is needed.
 [/list]
 
 [h3]Step 1 — Install the Plugin (China Mirror Supported!)[/h3]
@@ -145,12 +132,12 @@ foch plugin install Acture/eu4-dynamic-trade-blackhole --mirror cn
 [/code]
 [i](Building from a local Foch workspace instead? Run [code]foch plugin import ./target/plugin-pkg[/code] after assembling the package.)[/i]
 
-[h3]Step 2 — Enable the Plugin & Choose Your Preset[/h3]
-Enable the plugin for your playset (e.g., [code]default[/code]) and optionally apply any of the 5 gameplay presets:
+[h3]Step 2 — Enable the Plugin (Presets Optional)[/h3]
+Enable the plugin for your playset (e.g., [code]default[/code]). It runs the dynamic trade policy with the [code]standard[/code] balance right away. Applying a different preset is optional tuning:
 [code]
 foch plugin enable Acture/eu4-dynamic-trade-blackhole --playset default
 
-# Optional — switch between standard, gentle, assertive, observer, or sandbox:
+# Optional — retune with gentle, assertive, observer, sandbox, or back to standard:
 uv run plugins/eu4-dynamic-trade-blackhole/tools/presets.py --playset default --preset standard
 [/code]
 
